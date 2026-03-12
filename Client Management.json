@@ -1,0 +1,622 @@
+{
+  "name": "Client Management",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9,
+              "triggerAtMinute": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        -48
+      ],
+      "id": "14f6eb16-8c67-4298-b0a7-fdccd13a98f3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "41e89638-c77a-47c4-a02f-5f8ec011ecc7",
+              "leftValue": "={{ new Date($json[\"Expiry Date\"]).toISOString().split('T')[0] }}",
+              "rightValue": "={{ new Date().toISOString().split('T')[0] }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              }
+            },
+            {
+              "id": "83570cda-d59d-4cfc-b559-dabf87c2439a",
+              "leftValue": "={{ ($json[\"Reminder sent\"] || '').toLowerCase() }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        -48
+      ],
+      "id": "da730f5a-b9d2-4560-976c-7f3900cfe917",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "tabishmalik0049@gmail.com",
+        "subject": "Client Subscription Expired ",
+        "message": "=<h2>Subscription Expired</h2>  <p>Client subscription has expired.</p>  <p><b>IMPORTANT:</b> If renewed, reply to this email and keep this keyword in your reply:</p> <p><b>UPDATE_SUBSCRIPTION</b></p>  <table border=\"1\" cellpadding=\"8\" style=\"border-collapse:collapse;\"> <tr><td><b>Tool</b></td><td>{{ $json[\"Tool\"] }}</td></tr> <tr><td><b>Email</b></td><td>{{ $json[\"Email\"] }}</td></tr> <tr><td><b>Validity</b></td><td>{{ $json[\"Validity\"] }}</td></tr> <tr><td><b>Price</b></td><td>{{ $json[\"Invest\"] }}</td></tr> <tr><td><b>Started date</b></td><td>{{ $json[\"Started date\"] }}</td></tr> <tr><td><b>Expiry Date</b></td><td>{{ $json[\"Expiry Date\"] }}</td></tr> <tr><td><b>Status</b></td><td>Expired</td></tr> </table>  <br>  <p>When renewing, reply in this format:</p>  <pre> UPDATE_SUBSCRIPTION Tool: {{ $json[\"Tool\"] }} Email: {{ $json[\"Email\"] }} Validity: {{ $json[\"Validity\"] }} Invest: {{ $json[\"Invest\"] }} Started date: 2026-03-11 Expiry Date: 2026-04-11 Status: Active Reminder sent: no Renewal Date: 2026-03-11 </pre>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -64
+      ],
+      "id": "00107ec4-7225-4a93-9792-176f9ce63a9a",
+      "name": "Send a message",
+      "webhookId": "ad8672db-36aa-4d83-9f59-ba14f076fa88",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oNVZhXfI2gLsvkxJ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -256
+      ],
+      "id": "863ea023-129e-43b5-83cd-d386401454ae",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oNVZhXfI2gLsvkxJ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "15ba59b3-1898-4991-a0df-0bd2049a5c2d",
+              "leftValue": "={{ ($json.snippet || '').toLowerCase() }}",
+              "rightValue": "=update_subscription",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "15417af3-d078-474a-bce5-1ce9489b552a",
+              "leftValue": "={{ $json.subject.toLowerCase()}}",
+              "rightValue": "renewed",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -160,
+        -256
+      ],
+      "id": "8c230e20-8a94-4647-be07-8e8decea6145",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs",
+          "mode": "list",
+          "cachedResultName": "Client Stalking ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 619063802,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs/edit#gid=619063802"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -336,
+        -48
+      ],
+      "id": "a8032e30-f34b-4aad-bd49-db790113e21b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KQ1LWigx0ip2xKJV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs",
+          "mode": "list",
+          "cachedResultName": "Client Stalking ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 619063802,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs/edit#gid=619063802"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Active",
+            "Email": "={{ $json[\"Email\"] }}",
+            "Tool": "={{ $json[\"Tool\"] }}",
+            "Validity": "={{ $json[\"Validity\"] }}",
+            "Invest": "={{ $json[\"Invest\"] }}",
+            "Started date": "={{ new Date().toISOString().split('T')[0] }}",
+            "Expiry Date": "={{ $json[\"Expiry Date\"] }}",
+            "Reminder sent": "No",
+            "Renewal Date": "={{ new Date().toISOString().split('T')[0] }}",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Tool",
+              "displayName": "Tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Validity",
+              "displayName": "Validity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invest",
+              "displayName": "Invest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Started date",
+              "displayName": "Started date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expiry Date",
+              "displayName": "Expiry Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reminder sent",
+              "displayName": "Reminder sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Renewal Date",
+              "displayName": "Renewal Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -336
+      ],
+      "id": "8a9fe82c-426f-48b3-81f6-131d537e8423",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KQ1LWigx0ip2xKJV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.snippet || \"\";\n\n// helper to extract value between two labels\nfunction extractBetween(startLabel, nextLabel) {\n  const start = text.indexOf(startLabel);\n  if (start === -1) return \"\";\n\n  const startPos = start + startLabel.length;\n  const end = nextLabel ? text.indexOf(nextLabel, startPos) : text.length;\n\n  return text.substring(startPos, end).trim();\n}\n\nreturn [\n{\njson: {\nTool: extractBetween(\"Tool:\", \"Email:\"),\nEmail: extractBetween(\"Email:\", \"Validity:\"),\nValidity: extractBetween(\"Validity:\", \"Invest:\"),\nInvest: extractBetween(\"Invest:\", \"Started date:\"),\n\"Started date\": extractBetween(\"Started date:\", \"Expiry Date:\"),\n\"Expiry Date\": extractBetween(\"Expiry Date:\", \"Status:\"),\nStatus: extractBetween(\"Status:\", \"Reminder sent:\") || \"Active\",\n\"Reminder sent\": extractBetween(\"Reminder sent:\", \"Renewal Date:\") || \"no\",\n\"Renewal Date\": new Date().toISOString().split(\"T\")[0]\n}\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        -256
+      ],
+      "id": "7c083a3d-0a91-43e1-a01b-885693516b05",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs",
+          "mode": "list",
+          "cachedResultName": "Client Stalking ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 619063802,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ggQL_XzfQEK_Gq3-nadXYLSIWbw_Ulpc_98dOHjSUFs/edit#gid=619063802"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tool": "={{ $('If').item.json.Tool }}",
+            "Email": "={{ $('If').item.json.Email }}",
+            "Validity": "={{ $('If').item.json.Validity }}",
+            "Invest": "={{ $('If').item.json.Invest }}",
+            "Started date": "={{ $('If').item.json['Started date'] }}",
+            "Expiry Date": "={{ $('If').item.json['Expiry Date'] }}",
+            "Reminder sent": "={{ $json[\"Reminder sent\"] }}",
+            "Status": "={{ $json.Status }}",
+            "Renewal Date": "={{ $('If').item.json['Renewal Date'] }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Tool",
+              "displayName": "Tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Validity",
+              "displayName": "Validity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invest",
+              "displayName": "Invest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Started date",
+              "displayName": "Started date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expiry Date",
+              "displayName": "Expiry Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reminder sent",
+              "displayName": "Reminder sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Renewal Date",
+              "displayName": "Renewal Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        -48
+      ],
+      "id": "a9a20785-c03a-4876-b9db-fde91a56cf7e",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KQ1LWigx0ip2xKJV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    Email: $json[\"Email\"],\n    Tool: $json[\"Tool\"],\n    Validity: $json[\"Validity\"],\n    Invest: $json[\"Invest\"],\n    \"Started date\": $json[\"Started date\"],\n    \"Expiry Date\": $json[\"Expiry Date\"],\n    Status: \"Expired\",\n    \"Reminder sent\": \"yes\",\n    RenewalDate: $('Get row(s) in sheet').item.json['Renewal Date']\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -128
+      ],
+      "id": "3091b073-e7f9-4300-9736-2e9caf7da62f",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "466942b0-6e0e-4767-882e-c7f626f2adee",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "227081b7d1798406ad60142916dff544837efe2694316ef20fcff5f297823b4c"
+  },
+  "id": "SNpu6IMXbBQGrw5M",
+  "tags": []
+}
